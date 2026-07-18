@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LearningRoute {
+  YANGYANG
+  TONGTONG
+}
+
+enum ChildGender {
+  BOY
+  GIRL
+}
+
+enum VocabularyType {
+  word
+  phrase
+  sentence
+}
+
+model ParentUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ChildProfile {
+  id           String          @id @default(cuid())
+  name         String          @unique
+  gender       ChildGender
+  route        LearningRoute
+  avatarPath   String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  attempts     ExerciseAttempt[]
+  levelResults LevelResult[]
+  reviewItems  ReviewItem[]
+}
+
+model Theme {
+  id        String        @id @default(cuid())
+  route     LearningRoute
+  titleZh   String
+  titleEn   String
+  sortOrder Int
+  levels    Level[]
+
+  @@unique([route, titleEn])
+  @@index([route, sortOrder])
+}
+
+model Level {
+  id           String           @id @default(cuid())
+  themeId      String
+  route        LearningRoute
+  title        String
+  orderInTheme Int
+  theme        Theme            @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  items        VocabularyItem[]
+  attempts     ExerciseAttempt[]
+  results      LevelResult[]
+
+  @@unique([themeId, orderInTheme])
+  @@index([route])
+}
+
+model VocabularyItem {
+  id              String            @id @default(cuid())
+  levelId         String
+  route           LearningRoute
+  type            VocabularyType
+  english         String
+  chinese         String
+  phonetic        String?
+  partOfSpeech    String?
+  exampleSentence String?
+  imagePath       String?
+  level           Level             @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  audioAsset      AudioAsset?
+  attempts        ExerciseAttempt[]
+  reviewItems     ReviewItem[]
+
+  @@unique([levelId, english])
+  @@index([route])
+}
+
+model AudioAsset {
+  id               String         @id @default(cuid())
+  vocabularyItemId String         @unique
+  normalPath       String?
+  slowPath         String?
+  provider         String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  vocabularyItem   VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+}
+
+model ExerciseAttempt {
+  id               String         @id @default(cuid())
+  childId          String
+  levelId          String
+  vocabularyItemId String
+  exerciseType     String
+  isCorrect        Boolean
+  createdAt        DateTime       @default(now())
+  child            ChildProfile   @relation(fields: [childId], references: [id], onDelete: Cascade)
+  level            Level          @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  vocabularyItem   VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@index([childId, createdAt])
+  @@index([levelId])
+}
+
+model LevelResult {
+  id          String       @id @default(cuid())
+  childId     String
+  levelId     String
+  score       Int
+  passed      Boolean
+  completedAt DateTime     @default(now())
+  child       ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  level       Level        @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@index([childId, completedAt])
+  @@index([levelId])
+}
+
+model ReviewItem {
+  id               String         @id @default(cuid())
+  childId          String
+  vocabularyItemId String
+  dueAt            DateTime
+  mistakes         Int            @default(1)
+  mastered         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  child            ChildProfile   @relation(fields: [childId], references: [id], onDelete: Cascade)
+  vocabularyItem   VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, vocabularyItemId])
+  @@index([childId, dueAt])
+}
