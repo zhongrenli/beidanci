@@ -45,6 +45,8 @@ npm run dev
 - 邮箱：`parent@example.com`
 - 密码：`ChangeMe123!`
 
+生产环境建议在 `.env` 中设置 `DEFAULT_PARENT_EMAIL` 和 `DEFAULT_PARENT_PASSWORD`。种子脚本只会在账号不存在时创建家长账号，不会在每次重启时覆盖已有密码。
+
 ## 验证
 
 ```bash
@@ -76,6 +78,9 @@ npm run prisma:seed
 - `SESSION_SECRET`：至少 32 位随机字符串，生产环境必须替换。
 - `UPLOAD_DIR`：头像和音频等上传文件目录。
 - `NEXT_PUBLIC_APP_NAME`：应用名称。
+- `DEFAULT_PARENT_EMAIL`：首次初始化的家长邮箱。
+- `DEFAULT_PARENT_PASSWORD`：首次初始化的家长密码。
+- `RESET_PARENT_PASSWORD`：临时设为 `true` 时，下一次种子脚本会重置家长密码；用完应移除。
 
 ## 数据和音频
 

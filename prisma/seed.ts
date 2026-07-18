@@ -6,16 +6,27 @@ import { getYangyangStarterData } from "../src/data/yangyang-starter";
 const prisma = new PrismaClient();
 
 async function main() {
-  const passwordHash = await bcrypt.hash("ChangeMe123!", 12);
+  const parentEmail = process.env.DEFAULT_PARENT_EMAIL ?? "parent@example.com";
+  const parentPassword = process.env.DEFAULT_PARENT_PASSWORD ?? "ChangeMe123!";
+  const passwordHash = await bcrypt.hash(parentPassword, 12);
 
-  await prisma.parentUser.upsert({
-    where: { email: "parent@example.com" },
-    update: { passwordHash },
-    create: {
-      email: "parent@example.com",
-      passwordHash
-    }
+  const existingParent = await prisma.parentUser.findUnique({
+    where: { email: parentEmail }
   });
+
+  if (!existingParent) {
+    await prisma.parentUser.create({
+      data: {
+        email: parentEmail,
+        passwordHash
+      }
+    });
+  } else if (process.env.RESET_PARENT_PASSWORD === "true") {
+    await prisma.parentUser.update({
+      where: { email: parentEmail },
+      data: { passwordHash }
+    });
+  }
 
   await prisma.childProfile.upsert({
     where: { name: "洋洋" },
