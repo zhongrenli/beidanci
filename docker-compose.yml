@@ -25,6 +25,9 @@ services:
       SESSION_SECRET: ${SESSION_SECRET}
       UPLOAD_DIR: /app/uploads
       NEXT_PUBLIC_APP_NAME: 贝单词
+      DEFAULT_PARENT_EMAIL: ${DEFAULT_PARENT_EMAIL:-parent@example.com}
+      DEFAULT_PARENT_PASSWORD: ${DEFAULT_PARENT_PASSWORD:-ChangeMe123!}
+      RESET_PARENT_PASSWORD: ${RESET_PARENT_PASSWORD:-false}
     volumes:
       - ./uploads:/app/uploads
     ports:
