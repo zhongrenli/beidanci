@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: beidanci
+      POSTGRES_PASSWORD: beidanci
+      POSTGRES_DB: beidanci
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beidanci -d beidanci"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://beidanci:beidanci@postgres:5432/beidanci
+      SESSION_SECRET: replace-with-at-least-32-random-characters
+      UPLOAD_DIR: /app/uploads
+      NEXT_PUBLIC_APP_NAME: 贝单词
+    volumes:
+      - ./uploads:/app/uploads
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:

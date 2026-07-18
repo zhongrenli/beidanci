@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env*.local
+uploads
+playwright-report
+test-results
+.git
+.DS_Store
+audio-samples
